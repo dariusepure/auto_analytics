@@ -1,3 +1,5 @@
+package com.dariusepure.releasehub;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -14,15 +16,17 @@ public class ReleaseManagerApp extends JFrame {
     private File projectRoot;
 
     public ReleaseManagerApp() {
-        setTitle("Auto Analytics - Android Release & Git Studio");
-        setSize(900, 700);
+        setTitle("DDW Studio - ReleaseHub (Enterprise Edition)");
+        setSize(950, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
         // Try FlatLaf, fallback to system look and feel
         try {
             UIManager.setLookAndFeel("com.formdev.flatlaf.FlatDarkLaf");
+            System.out.println("✅ FlatLaf loaded successfully!");
         } catch (Exception e) {
+            System.out.println("⚠️ FlatLaf failed to load, falling back to system L&F: " + e.getMessage());
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             } catch (Exception ignored) {}
@@ -30,13 +34,14 @@ public class ReleaseManagerApp extends JFrame {
 
         initComponents();
 
-        // Default project root detection
-        File defaultProj = new File(System.getProperty("user.dir")).getParentFile();
-        if (defaultProj == null || !new File(defaultProj, "app/build.gradle.kts").exists()) {
-            defaultProj = new File("D:/Android Studio/Auto Analytics");
-        }
-        if (defaultProj.exists()) {
+        // Default project root detection (parent of releasehub module or root project)
+        File defaultProj = new File(System.getProperty("user.dir"));
+        if (new File(defaultProj, "releasehub").exists()) {
             setProjectRoot(defaultProj);
+        } else if (defaultProj.getParentFile() != null && new File(defaultProj.getParentFile(), "app/build.gradle.kts").exists()) {
+            setProjectRoot(defaultProj.getParentFile());
+        } else {
+            setProjectRoot(new File("D:/Android Studio/Auto Analytics"));
         }
     }
 
@@ -79,7 +84,7 @@ public class ReleaseManagerApp extends JFrame {
         // Version Card Panel
         JPanel versionCard = new JPanel(new GridBagLayout());
         versionCard.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createEtchedBorder(), " Version Configuration ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
+            BorderFactory.createEtchedBorder(), " Version Configuration ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
         ));
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -118,7 +123,7 @@ public class ReleaseManagerApp extends JFrame {
         // Action Buttons Panel
         JPanel actionCard = new JPanel(new GridLayout(1, 5, 8, 8));
         actionCard.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createEtchedBorder(), " Pipeline Actions ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
+            BorderFactory.createEtchedBorder(), " Pipeline Actions ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
         ));
 
         JButton loadBtn = new JButton("Reload");
@@ -151,7 +156,7 @@ public class ReleaseManagerApp extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(consoleArea);
         scrollPane.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createEtchedBorder(), " Execution Logs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
+            BorderFactory.createEtchedBorder(), " Execution Logs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
         ));
 
         panel.add(scrollPane);
@@ -195,7 +200,7 @@ public class ReleaseManagerApp extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(gitOutputArea);
         scrollPane.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createEtchedBorder(), " Git Output & Diffs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
+            BorderFactory.createEtchedBorder(), " Git Output & Diffs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
         ));
 
         panel.add(scrollPane, BorderLayout.CENTER);
@@ -317,8 +322,8 @@ public class ReleaseManagerApp extends JFrame {
         String versionCode = versionCodeField.getText().trim();
 
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Create git commit and tag for v" + versionName + " (code " + versionCode + ")?",
-                "Confirm Git Commit", JOptionPane.YES_NO_OPTION);
+            "Create git commit and tag for v" + versionName + " (code " + versionCode + ")?",
+            "Confirm Git Commit", JOptionPane.YES_NO_OPTION);
 
         if (confirm != JOptionPane.YES_OPTION) return;
 
