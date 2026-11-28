@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDW Studio - Release Manager User Manual</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #38bdf8;
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        header h1 {
+            color: var(--accent-color);
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-top: 0;
+        }
+        h3 {
+            color: #f1f5f9;
+            margin-top: 20px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        code {
+            background-color: var(--code-bg);
+            color: #38bdf8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.95rem;
+        }
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        pre code {
+            color: #e2e8f0;
+            padding: 0;
+        }
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 50px;
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DDW Studio Release Manager</h1>
+            <p>Official User Manual & Documentation — Developed for DDW Studio</p>
+        </header>
+
+        <div class="card">
+            <h2>1. Introduction</h2>
+            <p>Welcome to the official user manual for the <strong>DDW Studio Release Manager</strong>. This desktop application is designed to streamline and automate the release pipeline for Android applications, combining version control management, Git operations, and APK building into a single unified workspace.</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Key Features</h2>
+            <ul>
+                <li><strong>Version Configuration:</strong> Instantly load, view, and update <code>versionCode</code> and <code>versionName</code> directly from your project's <code>build.gradle.kts</code>.</li>
+                <li><strong>Quick Bump Buttons:</strong> Effortlessly increment version codes (<code>+1 Code</code>) or patch versions (<code>+1 Patch</code> like <code>1.3.2</code> → <code>1.3.3</code>).</li>
+                <li><strong>Git Studio & Diffs:</strong> Inspect repository status, view real-time diffs for your gradle file or entire project, and check recent commit history with dates.</li>
+                <li><strong>One-Click Commit & Tag:</strong> Automatically stage <code>build.gradle.kts</code>, generate standardized commit messages, and tag your release.</li>
+                <li><strong>Gradle Build & Output Explorer:</strong> Trigger release APK builds asynchronously (keeping the UI fully responsive) and open the APK output folder directly in your system file explorer.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>3. How to Compile & Run</h2>
+            <p>Ensure you have Java Development Kit (JDK) installed on your system. Navigate to the <code>tools/</code> directory in your terminal and run:</p>
+            <pre><code>cd tools
+javac -cp ".;flatlaf-3.8.jar" ReleaseManagerApp.java
+java -cp ".;flatlaf-3.8.jar" ReleaseManagerApp</code></pre>
+            <p><em>Note: Make sure <code>flatlaf-3.8.jar</code> is present in the same folder for modern FlatLaf dark mode styling.</em></p>
+        </div>
+
+        <div class="card">
+            <h2>4. Step-by-Step Usage Guide</h2>
+            <h3>Step 1: Select Project Root</h3>
+            <p>When the application launches, it automatically detects your Android project root. If needed, click the <strong>Browse</strong> button to select another project directory.</p>
+
+            <h3>Step 2: Update Version</h3>
+            <p>Review the loaded version settings. Use <strong>+1 Code</strong> or <strong>+1 Patch</strong> to increment values, then click <strong>Save Gradle</strong> to persist changes to <code>build.gradle.kts</code>.</p>
+
+            <h3>Step 3: Git & Diffs</h3>
+            <p>Switch to the <strong>Git Studio & Diffs</strong> tab to verify your changes using <strong>View Diff (Gradle)</strong>. Once satisfied, return to the release tab and click <strong>Git Commit & Tag</strong>.</p>
+
+            <h3>Step 4: Build Release APK</h3>
+            <p>Click <strong>Build APK</strong>. Monitor real-time build logs in the execution console. Once completed, click <strong>Open APK Folder</strong> to locate your compiled release APK.</p>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 DDW Studio (<a href="https://dariusdevworks.com" style="color: var(--accent-color); text-decoration: none;">dariusdevworks.com</a>). All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

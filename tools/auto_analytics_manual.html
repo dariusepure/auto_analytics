@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Analytics - Comprehensive User Manual</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-color: #38bdf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 950px;
+            margin: 50px auto;
+            padding: 0 24px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 30px;
+        }
+        header h1 {
+            color: var(--accent-color);
+            margin: 0 0 12px 0;
+            font-size: 3rem;
+            font-weight: 800;
+        }
+        header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin: 0;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+        h3 {
+            color: #f1f5f9;
+            margin-top: 24px;
+            font-size: 1.3rem;
+        }
+        ul, ol {
+            padding-left: 24px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 60px;
+            font-size: 0.95rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Official Documentation</div>
+            <h1>Auto Analytics</h1>
+            <p>Comprehensive User Manual & Feature Guide — Powered by DDW Studio</p>
+        </header>
+
+        <div class="card">
+            <h2>1. Introduction & Overview</h2>
+            <p><strong>Auto Analytics</strong> is a state-of-the-art Android application engineered to help drivers, car enthusiasts, and fleet managers monitor, record, and analyze their vehicle's activities, trips, and performance logs with absolute precision.</p>
+            <p>Built with modern Android standards (Jetpack Compose, Kotlin Coroutines, Material 3, and Firebase cloud synchronization), Auto Analytics ensures your driving history is always organized, secure, and accessible.</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Getting Started & Secure Sign-In</h2>
+            <p>To ensure your driving records remain private and synchronized across devices, Auto Analytics utilizes modern authentication:</p>
+            <ul>
+                <li><strong>Credential Manager Integration:</strong> Sign in seamlessly using your trusted Google account with zero friction and robust cryptographic security.</li>
+                <li><strong>Automatic Session Management:</strong> Once logged in, your session remains secure, allowing instant access to your logs whenever you open the app.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>3. Core Features & Functionality</h2>
+
+            <h3>3.1. Dashboard & Analytics</h3>
+            <p>The main dashboard provides an instant overview of your automotive metrics:</p>
+            <ul>
+                <li><strong>Summary Cards:</strong> Quick insights into total distance traveled, recent activities, and frequency of trips.</li>
+                <li><strong>Visual Charts:</strong> Clear graphical representations of driving patterns over weeks and months.</li>
+            </ul>
+
+            <h3>3.2. Trip & Activity Logging</h3>
+            <p>Recording a new drive or car event is fast and intuitive:</p>
+            <ul>
+                <li><strong>Add New Log:</strong> Tap the Floating Action Button (FAB) to create a new entry.</li>
+                <li><strong>Categorization:</strong> Tag activities (e.g., Commute, Road Trip, Maintenance, Business).</li>
+                <li><strong>Custom Notes & Metrics:</strong> Attach mileage, fuel consumption notes, or personal remarks to any entry.</li>
+            </ul>
+
+            <h3>3.3. Cloud Backup & Firestore Synchronization</h3>
+            <p>Never lose your driving history:</p>
+            <ul>
+                <li><strong>Real-Time Cloud Sync:</strong> All logs are securely synchronized with Google Cloud Firestore in real-time.</li>
+                <li><strong>Offline Support:</strong> Log trips even without an internet connection; Auto Analytics will automatically sync your data once reconnected.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>4. Settings & Preferences</h2>
+            <p>Tailor Auto Analytics to your driving style:</p>
+            <ul>
+                <li><strong>Dark & Light Themes:</strong> Fully responsive Material 3 dynamic color schemes matching your system preferences.</li>
+                <li><strong>Unit Preferences:</strong> Switch easily between metric (Kilometers/Liters) and imperial (Miles/Gallons) units.</li>
+                <li><strong>Account Management:</strong> Easily manage your profile or sign out securely.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>5. Troubleshooting & Support</h2>
+            <h3>My logs are not syncing. What should I do?</h3>
+            <p>Verify that you have an active internet connection and that you are signed into your correct Google account. If synchronization stalls, try pulling down on the dashboard to trigger a manual refresh.</p>
+            <h3>How do I contact support?</h3>
+            <p>For feedback, bug reports, or feature requests, visit the official DDW Studio portal at <a href="https://dariusdevworks.com" style="color: var(--accent-color); text-decoration: none;">dariusdevworks.com</a>.</p>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 DDW Studio (<a href="https://dariusdevworks.com" style="color: var(--accent-color); text-decoration: none;">dariusdevworks.com</a>). All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
