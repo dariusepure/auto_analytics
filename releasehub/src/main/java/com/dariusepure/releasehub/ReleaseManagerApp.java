@@ -1,7 +1,10 @@
 package com.dariusepure.releasehub;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.io.*;
 import java.nio.file.*;
@@ -13,25 +16,25 @@ public class ReleaseManagerApp extends JFrame {
     private JTextField versionNameField;
     private JTextArea consoleArea;
     private JTextArea gitOutputArea;
+    private JLabel headerIconLabel;
     private File projectRoot;
 
+    // Modern Dark Theme Palette
+    private static final Color DARK_BG = new Color(30, 31, 34);        // Main app background (#1E1F22)
+    private static final Color CARD_BG = new Color(43, 45, 48);        // Card / section background (#2B2D30)
+    private static final Color INPUT_BG = new Color(24, 25, 27);       // Input field background (#18191B)
+    private static final Color LOG_BG = new Color(18, 19, 21);         // Console log background (#121315)
+    private static final Color BORDER_COLOR = new Color(65, 69, 74);    // Clean dark border (#41454A)
+    private static final Color TEXT_PRIMARY = new Color(223, 225, 229); // Primary text (#DFE1E5)
+    private static final Color TEXT_MUTED = new Color(160, 165, 175);   // Muted/Header text (#A0A5AF)
+
     public ReleaseManagerApp() {
-        setTitle("DDW Studio - ReleaseHub (Enterprise Edition)");
-        setSize(950, 700);
+        setTitle("Auto Analytics - ReleaseHub");
+        setSize(980, 750);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // Try FlatLaf, fallback to system look and feel
-        try {
-            UIManager.setLookAndFeel("com.formdev.flatlaf.FlatDarkLaf");
-            System.out.println("✅ FlatLaf loaded successfully!");
-        } catch (Exception e) {
-            System.out.println("⚠️ FlatLaf failed to load, falling back to system L&F: " + e.getMessage());
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception ignored) {}
-        }
-
+        setupTheme();
         initComponents();
 
         // Default project root detection (parent of releasehub module or root project)
@@ -43,20 +46,48 @@ public class ReleaseManagerApp extends JFrame {
         } else {
             setProjectRoot(new File("D:/Android Studio/Auto Analytics"));
         }
+
+        updateAppIcon();
+    }
+
+    private void setupTheme() {
+        try {
+            UIManager.setLookAndFeel("com.formdev.flatlaf.FlatDarkLaf");
+        } catch (Exception e) {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {}
+        }
+
+        // Apply dark background to content pane & root frame
+        getContentPane().setBackground(DARK_BG);
+        if (getRootPane() != null) {
+            getRootPane().setBackground(DARK_BG);
+        }
     }
 
     private void initComponents() {
         setLayout(new BorderLayout());
 
-        // Top Panel: Project Directory selection
+        // Top Panel: App Icon & Project Directory selection
         JPanel topPanel = new JPanel(new BorderLayout(8, 8));
+        topPanel.setBackground(DARK_BG);
         topPanel.setBorder(new EmptyBorder(10, 10, 5, 10));
+
+        JPanel westPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        westPanel.setOpaque(false);
+
+        headerIconLabel = new JLabel();
+        westPanel.add(headerIconLabel);
 
         JLabel rootLabel = new JLabel("Project Root:");
         rootLabel.setFont(rootLabel.getFont().deriveFont(Font.BOLD));
-        topPanel.add(rootLabel, BorderLayout.WEST);
+        rootLabel.setForeground(TEXT_PRIMARY);
+        westPanel.add(rootLabel);
 
-        pathField = new JTextField();
+        topPanel.add(westPanel, BorderLayout.WEST);
+
+        pathField = createStyledTextField();
         pathField.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         topPanel.add(pathField, BorderLayout.CENTER);
 
@@ -66,11 +97,14 @@ public class ReleaseManagerApp extends JFrame {
 
         add(topPanel, BorderLayout.NORTH);
 
-        // Tabbed Pane for Main Features & Git Studio
+        // Tabbed Pane for Main Features, Logs & Git Studio
         JTabbedPane tabbedPane = new JTabbedPane();
+        tabbedPane.setBackground(DARK_BG);
+        tabbedPane.setForeground(TEXT_PRIMARY);
         tabbedPane.setBorder(new EmptyBorder(5, 10, 10, 10));
 
         tabbedPane.addTab("🚀 Release & Build", createReleasePanel());
+        tabbedPane.addTab("📜 Execution Logs", createLogsPanel());
         tabbedPane.addTab("🌿 Git Studio & Diffs", createGitPanel());
 
         add(tabbedPane, BorderLayout.CENTER);
@@ -79,132 +113,274 @@ public class ReleaseManagerApp extends JFrame {
     private JPanel createReleasePanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(DARK_BG);
         panel.setBorder(new EmptyBorder(8, 8, 8, 8));
 
-        // Version Card Panel
+        // 1. Version & Git Configuration Card
         JPanel versionCard = new JPanel(new GridBagLayout());
-        versionCard.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), " Version Configuration ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
-        ));
+        versionCard.setBackground(CARD_BG);
+        versionCard.setBorder(createCustomTitledBorder("Version Configuration & Operations"));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.insets = new Insets(6, 6, 6, 6);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Row 1: Version Code
-        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.1;
-        versionCard.add(new JLabel("Version Code:"), gbc);
+        // Row 0: Version Code & Version Name
+        gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
+        JLabel codeLabel = new JLabel("Version Code:");
+        codeLabel.setForeground(TEXT_PRIMARY);
+        versionCard.add(codeLabel, gbc);
 
-        gbc.gridx = 1; gbc.weightx = 0.5;
-        versionCodeField = new JTextField();
+        gbc.gridx = 1; gbc.weightx = 0.4;
+        versionCodeField = createStyledTextField();
+        versionCodeField.setPreferredSize(new Dimension(80, 28));
         versionCard.add(versionCodeField, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0.4;
-        JButton incCodeBtn = new JButton("+1 Code");
+        gbc.gridx = 2; gbc.weightx = 0;
+        JButton incCodeBtn = new JButton("+");
+        incCodeBtn.setFont(incCodeBtn.getFont().deriveFont(Font.BOLD, 14f));
+        incCodeBtn.setToolTipText("Increment Version Code (+1)");
         incCodeBtn.addActionListener(e -> incrementVersionCode());
         versionCard.add(incCodeBtn, gbc);
 
-        // Row 2: Version Name
-        gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.1;
-        versionCard.add(new JLabel("Version Name:"), gbc);
+        gbc.gridx = 3; gbc.weightx = 0;
+        JLabel nameLabel = new JLabel("   Version Name:");
+        nameLabel.setForeground(TEXT_PRIMARY);
+        versionCard.add(nameLabel, gbc);
 
-        gbc.gridx = 1; gbc.weightx = 0.5;
-        versionNameField = new JTextField();
+        gbc.gridx = 4; gbc.weightx = 0.6;
+        versionNameField = createStyledTextField();
+        versionNameField.setPreferredSize(new Dimension(100, 28));
         versionCard.add(versionNameField, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0.4;
-        JButton incPatchBtn = new JButton("+1 Patch (v1.3.X)");
+        gbc.gridx = 5; gbc.weightx = 0;
+        JButton incPatchBtn = new JButton("+1 Patch");
         incPatchBtn.addActionListener(e -> incrementPatchVersion());
         versionCard.add(incPatchBtn, gbc);
+
+        // Row 1: Reload, Save, Git Tag
+        gbc.gridy = 1; gbc.gridx = 0; gbc.gridwidth = 6;
+        JPanel versionActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        versionActions.setOpaque(false);
+
+        JButton loadBtn = new JButton("🔄 Reload Gradle");
+        loadBtn.addActionListener(e -> loadVersionFromGradle());
+        versionActions.add(loadBtn);
+
+        JButton saveBtn = new JButton("💾 Save Gradle");
+        saveBtn.addActionListener(e -> saveVersionToGradle());
+        versionActions.add(saveBtn);
+
+        JButton commitBtn = new JButton("🏷️ Git Commit & Tag");
+        commitBtn.addActionListener(e -> gitCommitAndTag());
+        versionActions.add(commitBtn);
+
+        versionCard.add(versionActions, gbc);
 
         panel.add(versionCard);
         panel.add(Box.createVerticalStrut(10));
 
-        // Action Buttons Panel
-        JPanel actionCard = new JPanel(new GridLayout(1, 5, 8, 8));
-        actionCard.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), " Pipeline Actions ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
-        ));
+        // 2. APK Builds Card (.apk)
+        JPanel apkCard = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        apkCard.setBackground(CARD_BG);
+        apkCard.setBorder(createCustomTitledBorder("APK Builds (.apk)"));
 
-        JButton loadBtn = new JButton("Reload");
-        loadBtn.addActionListener(e -> loadVersionFromGradle());
-        actionCard.add(loadBtn);
+        JButton buildDebugApkBtn = new JButton("⚡ Build Debug APK");
+        buildDebugApkBtn.addActionListener(e -> buildGradleTask("assembleDebug", "Debug APK"));
+        apkCard.add(buildDebugApkBtn);
 
-        JButton saveBtn = new JButton("Save Gradle");
-        saveBtn.addActionListener(e -> saveVersionToGradle());
-        actionCard.add(saveBtn);
+        JButton buildReleaseApkBtn = new JButton("🚀 Build Release APK");
+        buildReleaseApkBtn.setFont(buildReleaseApkBtn.getFont().deriveFont(Font.BOLD));
+        buildReleaseApkBtn.addActionListener(e -> buildGradleTask("assembleRelease", "Release APK"));
+        apkCard.add(buildReleaseApkBtn);
 
-        JButton commitBtn = new JButton("Git Commit & Tag");
-        commitBtn.addActionListener(e -> gitCommitAndTag());
-        actionCard.add(commitBtn);
+        JButton openApkFolderBtn = new JButton("📂 Open APK Folder");
+        openApkFolderBtn.addActionListener(e -> openApkFolder());
+        apkCard.add(openApkFolderBtn);
 
-        JButton buildBtn = new JButton("Build APK");
-        buildBtn.addActionListener(e -> buildReleaseApk());
-        actionCard.add(buildBtn);
-
-        JButton openFolderBtn = new JButton("Open APK Folder");
-        openFolderBtn.addActionListener(e -> openApkFolder());
-        actionCard.add(openFolderBtn);
-
-        panel.add(actionCard);
+        panel.add(apkCard);
         panel.add(Box.createVerticalStrut(10));
 
-        // Console Log Area
-        consoleArea = new JTextArea();
-        consoleArea.setEditable(false);
-        consoleArea.setFont(new Font("Consolas", Font.PLAIN, 12));
+        // 3. AAB Builds Card (.aab)
+        JPanel aabCard = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        aabCard.setBackground(CARD_BG);
+        aabCard.setBorder(createCustomTitledBorder("Android App Bundle Builds (.aab)"));
 
-        JScrollPane scrollPane = new JScrollPane(consoleArea);
-        scrollPane.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), " Execution Logs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
-        ));
+        JButton buildDebugAabBtn = new JButton("⚡ Build Debug AAB");
+        buildDebugAabBtn.addActionListener(e -> buildGradleTask("bundleDebug", "Debug AAB"));
+        aabCard.add(buildDebugAabBtn);
 
-        panel.add(scrollPane);
+        JButton buildReleaseAabBtn = new JButton("📦 Build Release AAB");
+        buildReleaseAabBtn.setFont(buildReleaseAabBtn.getFont().deriveFont(Font.BOLD));
+        buildReleaseAabBtn.addActionListener(e -> buildGradleTask("bundleRelease", "Release AAB"));
+        aabCard.add(buildReleaseAabBtn);
+
+        JButton openAabFolderBtn = new JButton("📂 Open AAB Folder");
+        openAabFolderBtn.addActionListener(e -> openAabFolder());
+        aabCard.add(openAabFolderBtn);
+
+        panel.add(aabCard);
+        panel.add(Box.createVerticalStrut(10));
+
+        // 4. Info Banner Card
+        JPanel statusCard = new JPanel(new BorderLayout());
+        statusCard.setBackground(CARD_BG);
+        statusCard.setBorder(createCustomTitledBorder("Release Status & Logs Info"));
+
+        JLabel infoLabel = new JLabel("<html><body style='padding: 8px; color: #DFE1E5; font-size: 11px;'>"
+            + "💡 <b>Sfat:</b> Poți compila variante <b>Debug</b> sau <b>Release</b> pentru pachete <b>APK</b> și <b>AAB</b> (Google Play Store).<br/>"
+            + "Pentru a urmări procesul de compilare în timp real, deschide pagina <b>📜 Execution Logs</b>."
+            + "</body></html>");
+        statusCard.add(infoLabel, BorderLayout.CENTER);
+
+        panel.add(statusCard);
+        return panel;
+    }
+
+    private JPanel createLogsPanel() {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(DARK_BG);
+        panel.setBorder(new EmptyBorder(8, 8, 8, 8));
+
+        // Toolbar for Log Actions
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        toolbar.setBackground(CARD_BG);
+        toolbar.setBorder(createCustomTitledBorder("Log Controls"));
+
+        JButton clearBtn = new JButton("🧹 Clear Logs");
+        clearBtn.addActionListener(e -> consoleArea.setText(""));
+        toolbar.add(clearBtn);
+
+        JButton copyBtn = new JButton("📋 Copy Logs");
+        copyBtn.addActionListener(e -> {
+            consoleArea.selectAll();
+            consoleArea.copy();
+            consoleArea.setCaretPosition(consoleArea.getDocument().getLength());
+            JOptionPane.showMessageDialog(this, "Logs copied to clipboard!", "Info", JOptionPane.INFORMATION_MESSAGE);
+        });
+        toolbar.add(copyBtn);
+
+        panel.add(toolbar, BorderLayout.NORTH);
+
+        // Console Area
+        consoleArea = createStyledTextArea();
+        JScrollPane scrollPane = createStyledScrollPane(consoleArea, "System & Pipeline Execution Logs");
+
+        panel.add(scrollPane, BorderLayout.CENTER);
         return panel;
     }
 
     private JPanel createGitPanel() {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(DARK_BG);
         panel.setBorder(new EmptyBorder(8, 8, 8, 8));
 
-        // Git Toolbar buttons
-        JPanel toolbar = new JPanel(new GridLayout(1, 5, 8, 8));
-        toolbar.setBorder(BorderFactory.createTitledBorder(" Git Operations "));
+        // Git Toolbar with FlowLayout for natural, compact button spacing
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
+        toolbar.setBackground(CARD_BG);
+        toolbar.setBorder(createCustomTitledBorder("Git Operations"));
 
-        JButton statusBtn = new JButton("Git Status");
+        JButton statusBtn = new JButton("📊 Git Status");
         statusBtn.addActionListener(e -> runGitCommand(new String[]{"git", "status"}, "Git Status"));
         toolbar.add(statusBtn);
 
-        JButton diffBtn = new JButton("View Diff (Gradle)");
+        JButton diffBtn = new JButton("📝 View Diff (Gradle)");
         diffBtn.addActionListener(e -> runGitCommand(new String[]{"git", "diff", "app/build.gradle.kts"}, "Gradle Diffs"));
         toolbar.add(diffBtn);
 
-        JButton diffAllBtn = new JButton("View All Diffs");
+        JButton diffAllBtn = new JButton("🔍 View All Diffs");
         diffAllBtn.addActionListener(e -> runGitCommand(new String[]{"git", "diff"}, "All Uncommitted Diffs"));
         toolbar.add(diffAllBtn);
 
-        JButton logBtn = new JButton("Git Log (Last 10)");
-        logBtn.addActionListener(e -> runGitCommand(new String[]{"git", "log", "-n", "10", "--pretty=format:%h | %ad | %s", "--date=short"}, "Recent Commits (with Date)"));
+        JButton logBtn = new JButton("📜 Git Log (Last 10)");
+        logBtn.addActionListener(e -> runGitCommand(new String[]{"git", "log", "-n", "10", "--pretty=format:%h | %ad | %s", "--date=short"}, "Recent Commits"));
         toolbar.add(logBtn);
 
-        JButton clearGitBtn = new JButton("Clear Console");
+        JButton clearGitBtn = new JButton("🧹 Clear Console");
         clearGitBtn.addActionListener(e -> gitOutputArea.setText(""));
         toolbar.add(clearGitBtn);
 
         panel.add(toolbar, BorderLayout.NORTH);
 
         // Git Output Text Area
-        gitOutputArea = new JTextArea();
-        gitOutputArea.setEditable(false);
-        gitOutputArea.setFont(new Font("Consolas", Font.PLAIN, 12));
-
-        JScrollPane scrollPane = new JScrollPane(gitOutputArea);
-        scrollPane.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), " Git Output & Diffs ", 0, 0, new Font("SansSerif", Font.BOLD, 12)
-        ));
+        gitOutputArea = createStyledTextArea();
+        JScrollPane scrollPane = createStyledScrollPane(gitOutputArea, "Git Output & Diffs");
 
         panel.add(scrollPane, BorderLayout.CENTER);
         return panel;
+    }
+
+    private Image loadAppIcon() {
+        if (projectRoot != null) {
+            File iconFile = new File(projectRoot, "app/src/main/ic_launcher-playstore.png");
+            if (iconFile.exists()) {
+                try {
+                    return ImageIO.read(iconFile);
+                } catch (Exception ignored) {}
+            }
+        }
+        try {
+            var url = getClass().getResource("/ic_launcher.png");
+            if (url != null) {
+                return ImageIO.read(url);
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private void updateAppIcon() {
+        Image appIcon = loadAppIcon();
+        if (appIcon != null) {
+            setIconImage(appIcon);
+            if (headerIconLabel != null) {
+                Image scaled = appIcon.getScaledInstance(28, 28, Image.SCALE_SMOOTH);
+                headerIconLabel.setIcon(new ImageIcon(scaled));
+            }
+        }
+    }
+
+    private Border createCustomTitledBorder(String title) {
+        Border outerLine = BorderFactory.createLineBorder(BORDER_COLOR, 1, true);
+        Border innerPadding = new EmptyBorder(6, 8, 8, 8);
+        Border compound = BorderFactory.createCompoundBorder(outerLine, innerPadding);
+        return BorderFactory.createTitledBorder(
+            compound,
+            " " + title + " ",
+            TitledBorder.LEFT,
+            TitledBorder.TOP,
+            new Font("SansSerif", Font.BOLD, 12),
+            TEXT_MUTED
+        );
+    }
+
+    private JTextField createStyledTextField() {
+        JTextField field = new JTextField();
+        field.setBackground(INPUT_BG);
+        field.setForeground(TEXT_PRIMARY);
+        field.setCaretColor(TEXT_PRIMARY);
+        field.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(BORDER_COLOR, 1),
+            new EmptyBorder(4, 6, 4, 6)
+        ));
+        return field;
+    }
+
+    private JTextArea createStyledTextArea() {
+        JTextArea area = new JTextArea();
+        area.setEditable(false);
+        area.setFont(new Font("Consolas", Font.PLAIN, 12));
+        area.setBackground(LOG_BG);
+        area.setForeground(TEXT_PRIMARY);
+        area.setCaretColor(TEXT_PRIMARY);
+        return area;
+    }
+
+    private JScrollPane createStyledScrollPane(JComponent content, String title) {
+        JScrollPane scrollPane = new JScrollPane(content);
+        scrollPane.setBackground(DARK_BG);
+        scrollPane.getViewport().setBackground(LOG_BG);
+        scrollPane.setBorder(createCustomTitledBorder(title));
+        return scrollPane;
     }
 
     private void chooseProjectFolder() {
@@ -223,6 +399,7 @@ public class ReleaseManagerApp extends JFrame {
         projectRoot = dir;
         pathField.setText(dir.getAbsolutePath());
         log("📁 Project root set to: " + dir.getAbsolutePath());
+        updateAppIcon();
         loadVersionFromGradle();
     }
 
@@ -332,14 +509,14 @@ public class ReleaseManagerApp extends JFrame {
         runCommandAsync(new String[]{"git", "tag", "v" + versionName}, projectRoot);
     }
 
-    private void buildReleaseApk() {
+    private void buildGradleTask(String taskName, String artifactDisplayName) {
         if (projectRoot == null) return;
         boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
         String gradlew = isWindows ? "gradlew.bat" : "./gradlew";
 
-        log("🚀 Starting Gradle build (assembleRelease)...");
+        log("🚀 Starting Gradle build (" + taskName + ") for " + artifactDisplayName + "...");
         new Thread(() -> {
-            runCommand(new String[]{projectRoot.getAbsolutePath() + "/" + gradlew, "assembleRelease"}, projectRoot);
+            runCommand(new String[]{projectRoot.getAbsolutePath() + "/" + gradlew, taskName}, projectRoot);
         }).start();
     }
 
@@ -349,12 +526,36 @@ public class ReleaseManagerApp extends JFrame {
         if (!apkDir.exists()) {
             apkDir = new File(projectRoot, "app/build/outputs/apk/debug");
         }
+        if (!apkDir.exists()) {
+            apkDir = new File(projectRoot, "app/build/outputs/apk");
+        }
         try {
             if (apkDir.exists()) {
                 Desktop.getDesktop().open(apkDir);
                 log("📂 Opened APK folder: " + apkDir.getAbsolutePath());
             } else {
                 log("⚠️ APK folder does not exist yet. Run build first.");
+            }
+        } catch (Exception e) {
+            log("❌ Could not open folder: " + e.getMessage());
+        }
+    }
+
+    private void openAabFolder() {
+        if (projectRoot == null) return;
+        File aabDir = new File(projectRoot, "app/build/outputs/bundle/release");
+        if (!aabDir.exists()) {
+            aabDir = new File(projectRoot, "app/build/outputs/bundle/debug");
+        }
+        if (!aabDir.exists()) {
+            aabDir = new File(projectRoot, "app/build/outputs/bundle");
+        }
+        try {
+            if (aabDir.exists()) {
+                Desktop.getDesktop().open(aabDir);
+                log("📂 Opened AAB folder: " + aabDir.getAbsolutePath());
+            } else {
+                log("⚠️ AAB folder does not exist yet. Run build first.");
             }
         } catch (Exception e) {
             log("❌ Could not open folder: " + e.getMessage());
@@ -374,8 +575,8 @@ public class ReleaseManagerApp extends JFrame {
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        final String l = line;
-                        SwingUtilities.invokeLater(() -> gitOutputArea.append(l + "\n"));
+                        final String logLine = line;
+                        SwingUtilities.invokeLater(() -> gitOutputArea.append(logLine + "\n"));
                     }
                 }
                 process.waitFor();
@@ -418,12 +619,18 @@ public class ReleaseManagerApp extends JFrame {
 
     private void log(String message) {
         SwingUtilities.invokeLater(() -> {
-            consoleArea.append(message + "\n");
-            consoleArea.setCaretPosition(consoleArea.getDocument().getLength());
+            if (consoleArea != null) {
+                consoleArea.append(message + "\n");
+                consoleArea.setCaretPosition(consoleArea.getDocument().getLength());
+            }
         });
     }
 
     public static void main(String[] args) {
+        try {
+            UIManager.setLookAndFeel("com.formdev.flatlaf.FlatDarkLaf");
+        } catch (Exception ignored) {}
+
         SwingUtilities.invokeLater(() -> {
             new ReleaseManagerApp().setVisible(true);
         });
