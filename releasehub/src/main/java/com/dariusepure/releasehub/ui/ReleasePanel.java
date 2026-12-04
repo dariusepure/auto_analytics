@@ -8,6 +8,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.io.File;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class ReleasePanel extends JPanel {
@@ -15,9 +16,11 @@ public class ReleasePanel extends JPanel {
     private JTextField versionNameField;
     private File projectRoot;
     private final Consumer<String> logCallback;
+    private final BiConsumer<Boolean, String> progressCallback;
 
-    public ReleasePanel(Consumer<String> logCallback) {
+    public ReleasePanel(Consumer<String> logCallback, BiConsumer<Boolean, String> progressCallback) {
         this.logCallback = logCallback;
+        this.progressCallback = progressCallback;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(ThemeManager.DARK_BG);
         setBorder(new EmptyBorder(8, 8, 8, 8));
@@ -71,15 +74,15 @@ public class ReleasePanel extends JPanel {
         JPanel versionActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
         versionActions.setOpaque(false);
 
-        JButton loadBtn = new JButton("🔄 Reload Gradle");
+        JButton loadBtn = ThemeManager.createColorfulButton("🔄 Reload Gradle", ThemeManager.ACCENT_CYAN);
         loadBtn.addActionListener(e -> loadVersionFromGradle());
         versionActions.add(loadBtn);
 
-        JButton saveBtn = new JButton("💾 Save Gradle");
+        JButton saveBtn = ThemeManager.createColorfulButton("💾 Save Gradle", ThemeManager.ACCENT_PURPLE);
         saveBtn.addActionListener(e -> saveVersionToGradle());
         versionActions.add(saveBtn);
 
-        JButton commitBtn = new JButton("🏷️ Git Commit & Tag");
+        JButton commitBtn = ThemeManager.createColorfulButton("🏷️ Git Commit & Tag", ThemeManager.ACCENT_AMBER);
         commitBtn.addActionListener(e -> gitCommitAndTag());
         versionActions.add(commitBtn);
 
@@ -93,16 +96,16 @@ public class ReleasePanel extends JPanel {
         apkCard.setBackground(ThemeManager.CARD_BG);
         apkCard.setBorder(ThemeManager.createCustomTitledBorder("APK Builds (.apk)"));
 
-        JButton buildDebugApkBtn = new JButton("⚡ Build Debug APK");
-        buildDebugApkBtn.addActionListener(e -> ProcessRunner.runGradleTask(projectRoot, "assembleDebug", "Debug APK", logCallback));
+        JButton buildDebugApkBtn = ThemeManager.createColorfulButton("⚡ Build Debug APK", ThemeManager.ACCENT_CYAN);
+        buildDebugApkBtn.addActionListener(e -> runGradleTaskAsync("assembleDebug", "Debug APK"));
         apkCard.add(buildDebugApkBtn);
 
-        JButton buildReleaseApkBtn = new JButton("🚀 Build Release APK");
+        JButton buildReleaseApkBtn = ThemeManager.createColorfulButton("🚀 Build Release APK", ThemeManager.ACCENT_GREEN);
         buildReleaseApkBtn.setFont(buildReleaseApkBtn.getFont().deriveFont(Font.BOLD));
-        buildReleaseApkBtn.addActionListener(e -> ProcessRunner.runGradleTask(projectRoot, "assembleRelease", "Release APK", logCallback));
+        buildReleaseApkBtn.addActionListener(e -> runGradleTaskAsync("assembleRelease", "Release APK"));
         apkCard.add(buildReleaseApkBtn);
 
-        JButton openApkFolderBtn = new JButton("📂 Open APK Folder");
+        JButton openApkFolderBtn = ThemeManager.createColorfulButton("📂 Open APK Folder", ThemeManager.ACCENT_PINK);
         openApkFolderBtn.addActionListener(e -> openFolder("app/build/outputs/apk/release", "app/build/outputs/apk", "APK"));
         apkCard.add(openApkFolderBtn);
 
@@ -114,16 +117,16 @@ public class ReleasePanel extends JPanel {
         aabCard.setBackground(ThemeManager.CARD_BG);
         aabCard.setBorder(ThemeManager.createCustomTitledBorder("Android App Bundle Builds (.aab)"));
 
-        JButton buildDebugAabBtn = new JButton("⚡ Build Debug AAB");
-        buildDebugAabBtn.addActionListener(e -> ProcessRunner.runGradleTask(projectRoot, "bundleDebug", "Debug AAB", logCallback));
+        JButton buildDebugAabBtn = ThemeManager.createColorfulButton("⚡ Build Debug AAB", ThemeManager.ACCENT_PURPLE);
+        buildDebugAabBtn.addActionListener(e -> runGradleTaskAsync("bundleDebug", "Debug AAB"));
         aabCard.add(buildDebugAabBtn);
 
-        JButton buildReleaseAabBtn = new JButton("📦 Build Release AAB");
+        JButton buildReleaseAabBtn = ThemeManager.createColorfulButton("📦 Build Release AAB", ThemeManager.ACCENT_BLUE);
         buildReleaseAabBtn.setFont(buildReleaseAabBtn.getFont().deriveFont(Font.BOLD));
-        buildReleaseAabBtn.addActionListener(e -> ProcessRunner.runGradleTask(projectRoot, "bundleRelease", "Release AAB", logCallback));
+        buildReleaseAabBtn.addActionListener(e -> runGradleTaskAsync("bundleRelease", "Release AAB"));
         aabCard.add(buildReleaseAabBtn);
 
-        JButton openAabFolderBtn = new JButton("📂 Open AAB Folder");
+        JButton openAabFolderBtn = ThemeManager.createColorfulButton("📂 Open AAB Folder", ThemeManager.ACCENT_PINK);
         openAabFolderBtn.addActionListener(e -> openFolder("app/build/outputs/bundle/release", "app/build/outputs/bundle", "AAB"));
         aabCard.add(openAabFolderBtn);
 
@@ -137,7 +140,7 @@ public class ReleasePanel extends JPanel {
 
         JLabel infoLabel = new JLabel("<html><body style='padding: 8px; color: #DFE1E5; font-size: 11px;'>"
             + "💡 <b>Tip:</b> You can build <b>Debug</b> or <b>Release</b> variants for <b>APK</b> and <b>AAB</b> packages (Google Play Store).<br/>"
-            + "Open the <b>📜 Execution Logs</b> tab to track live build output and process logs."
+            + "Open the <b>📜 Execution Logs</b> tab to track live build output and process logs with the live progress bar."
             + "</body></html>");
         statusCard.add(infoLabel, BorderLayout.CENTER);
 
@@ -185,6 +188,25 @@ public class ReleasePanel extends JPanel {
         }
     }
 
+    private void runGradleTaskAsync(String taskName, String displayName) {
+        if (projectRoot == null) return;
+        if (progressCallback != null) {
+            progressCallback.accept(true, displayName);
+        }
+        new Thread(() -> {
+            try {
+                boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
+                String gradlew = isWindows ? "gradlew.bat" : "./gradlew";
+                log("🚀 Starting Gradle build (" + taskName + ") for " + displayName + "...");
+                ProcessRunner.runCommandSync(new String[]{projectRoot.getAbsolutePath() + "/" + gradlew, taskName}, projectRoot, logCallback);
+            } finally {
+                if (progressCallback != null) {
+                    progressCallback.accept(false, displayName);
+                }
+            }
+        }).start();
+    }
+
     private void gitCommitAndTag() {
         if (projectRoot == null) return;
         String versionName = versionNameField.getText().trim();
@@ -196,9 +218,20 @@ public class ReleasePanel extends JPanel {
 
         if (confirm != JOptionPane.YES_OPTION) return;
 
-        ProcessRunner.runCommandAsync(new String[]{"git", "add", "app/build.gradle.kts"}, projectRoot, logCallback);
-        ProcessRunner.runCommandAsync(new String[]{"git", "commit", "-m", "Release v" + versionName + " (code " + versionCode + ")"}, projectRoot, logCallback);
-        ProcessRunner.runCommandAsync(new String[]{"git", "tag", "v" + versionName}, projectRoot, logCallback);
+        if (progressCallback != null) {
+            progressCallback.accept(true, "Git Commit & Tag");
+        }
+        new Thread(() -> {
+            try {
+                ProcessRunner.runCommandSync(new String[]{"git", "add", "app/build.gradle.kts"}, projectRoot, logCallback);
+                ProcessRunner.runCommandSync(new String[]{"git", "commit", "-m", "Release v" + versionName + " (code " + versionCode + ")"}, projectRoot, logCallback);
+                ProcessRunner.runCommandSync(new String[]{"git", "tag", "v" + versionName}, projectRoot, logCallback);
+            } finally {
+                if (progressCallback != null) {
+                    progressCallback.accept(false, "Git Commit & Tag");
+                }
+            }
+        }).start();
     }
 
     private void openFolder(String preferredPath, String fallbackPath, String displayName) {

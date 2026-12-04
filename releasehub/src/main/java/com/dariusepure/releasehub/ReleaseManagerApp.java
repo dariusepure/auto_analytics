@@ -19,6 +19,8 @@ public class ReleaseManagerApp extends JFrame {
     private ReleasePanel releasePanel;
     private LogsPanel logsPanel;
     private GitPanel gitPanel;
+    private JLabel statusLabel;
+    private JProgressBar progressBar;
 
     public ReleaseManagerApp() {
         String appVersion = "1.0.0";
@@ -91,8 +93,8 @@ public class ReleaseManagerApp extends JFrame {
 
         // Panels
         logsPanel = new LogsPanel();
-        releasePanel = new ReleasePanel(logsPanel::log);
-        gitPanel = new GitPanel(logsPanel::log);
+        releasePanel = new ReleasePanel(logsPanel::log, this::setTaskRunning);
+        gitPanel = new GitPanel(logsPanel::log, this::setTaskRunning);
 
         // Tabbed Pane for Main Features, Logs & Git Studio
         JTabbedPane tabbedPane = new JTabbedPane();
@@ -105,6 +107,40 @@ public class ReleaseManagerApp extends JFrame {
         tabbedPane.addTab("🌿 Git Studio & Diffs", gitPanel);
 
         add(tabbedPane, BorderLayout.CENTER);
+
+        // Bottom Status Bar with Colorful Progress Bar
+        JPanel statusBar = new JPanel(new BorderLayout(10, 0));
+        statusBar.setBackground(ThemeManager.CARD_BG);
+        statusBar.setBorder(new EmptyBorder(6, 12, 6, 12));
+
+        statusLabel = new JLabel("✨ Ready - Select or browse a project root");
+        statusLabel.setForeground(ThemeManager.TEXT_PRIMARY);
+        statusLabel.setFont(statusLabel.getFont().deriveFont(Font.BOLD, 11f));
+        statusBar.add(statusLabel, BorderLayout.CENTER);
+
+        progressBar = new JProgressBar();
+        progressBar.setIndeterminate(false);
+        progressBar.setPreferredSize(new Dimension(180, 16));
+        progressBar.setStringPainted(true);
+        progressBar.setString("Idle");
+        statusBar.add(progressBar, BorderLayout.EAST);
+
+        add(statusBar, BorderLayout.SOUTH);
+    }
+
+    public void setTaskRunning(boolean running, String taskName) {
+        SwingUtilities.invokeLater(() -> {
+            progressBar.setIndeterminate(running);
+            if (running) {
+                progressBar.setString(taskName);
+                statusLabel.setText("⏳ " + taskName + " in progress...");
+                statusLabel.setForeground(ThemeManager.ACCENT_AMBER);
+            } else {
+                progressBar.setString("Done");
+                statusLabel.setText("✅ " + taskName + " completed successfully.");
+                statusLabel.setForeground(ThemeManager.ACCENT_GREEN);
+            }
+        });
     }
 
     private void updateAppIcon() {

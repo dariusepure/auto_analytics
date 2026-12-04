@@ -15,6 +15,14 @@ public class ThemeManager {
     public static final Color TEXT_PRIMARY = new Color(223, 225, 229); // #DFE1E5
     public static final Color TEXT_MUTED = new Color(160, 165, 175);   // #A0A5AF
 
+    // Vibrant Accent Colors for a Colorful UI
+    public static final Color ACCENT_BLUE = new Color(59, 130, 246);
+    public static final Color ACCENT_GREEN = new Color(16, 185, 129);
+    public static final Color ACCENT_PURPLE = new Color(139, 92, 246);
+    public static final Color ACCENT_AMBER = new Color(245, 158, 11);
+    public static final Color ACCENT_CYAN = new Color(6, 182, 212);
+    public static final Color ACCENT_PINK = new Color(236, 72, 153);
+
     public static void setupFlatLaf() {
         try {
             UIManager.setLookAndFeel("com.formdev.flatlaf.FlatDarkLaf");
@@ -67,5 +75,15 @@ public class ThemeManager {
         scrollPane.getViewport().setBackground(LOG_BG);
         scrollPane.setBorder(createCustomTitledBorder(title));
         return scrollPane;
+    }
+
+    public static JButton createColorfulButton(String text, Color bg) {
+        JButton btn = new JButton(text);
+        btn.setBackground(bg);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 12));
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return btn;
     }
 }
